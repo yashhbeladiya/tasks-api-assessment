@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {"id": "task-01", "tenantId": "A", "name": "Fix login timeout", "category": "BUG", "priority": "HIGH",
+     "state": "Open", "createdBy": "a-admin", "assignee": null, "assigneePool": ["a-user1", "a-user2"]},
+    {"id": "task-02", "tenantId": "A", "name": "Update onboarding guide", "category": "REQUEST", "priority": "MEDIUM",
+     "state": "InProgress", "createdBy": "a-admin", "assignee": "a-user1", "assigneePool": ["a-user1"]},
+    {"id": "task-03", "tenantId": "A", "name": "Review export format", "category": "REQUEST", "priority": "LOW",
+     "state": "InReview", "createdBy": "a-admin", "assignee": "a-user1", "assigneePool": ["a-user1", "a-user2"]},
+    {"id": "task-04", "tenantId": "A", "name": "Resolve report crash", "category": "BUG", "priority": "MEDIUM",
+     "state": "Done", "createdBy": "a-admin", "assignee": "a-user2", "assigneePool": ["a-user2"]},
+    {"id": "task-05", "tenantId": "A", "name": "Add dark mode", "category": "REQUEST", "priority": "LOW",
+     "state": "Canceled", "createdBy": "a-user1", "assignee": null, "assigneePool": []},
+    {"id": "task-06", "tenantId": "A", "name": "Triage new tickets", "category": "BUG", "priority": "MEDIUM",
+     "state": "Open", "createdBy": "a-admin", "assignee": null, "assigneePool": []},
+    {"id": "task-07", "tenantId": "B", "name": "Tenant B task", "category": "BUG", "priority": "HIGH",
+     "state": "Open", "createdBy": "b-admin", "assignee": null, "assigneePool": []},
+    {"id": "task-08", "tenantId": "A", "name": "Patch dependency", "category": "BUG", "priority": "HIGH",
+     "state": "Open", "createdBy": "a-admin", "assignee": null, "assigneePool": ["a-user1"]}
+  ]
+}
