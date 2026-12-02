@@ -15,6 +15,7 @@ USERS_BY_TOKEN = {
 
 @app.post("/graphql")
 async def graphql_endpoint(request: Request):
+    # authorization
     auth_header = request.headers.get("authorization", "")
     if not auth_header.startswith("Bearer "):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
@@ -23,6 +24,7 @@ async def graphql_endpoint(request: Request):
     if user is None:
         return JSONResponse({"error": "unauthorized"}, status_code=401)
 
+    # parse the body
     raw = await request.body()
     try:
         body = json.loads(raw)
