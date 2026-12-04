@@ -141,7 +141,7 @@ Logged by session, because I was interrupted often. All times are EST. Sessions 
 | Dec 4 | 7:32-8:00 AM | 28 min | Reviewing the reports and documentation, final testing |
 | | | **4 h 23 min** | |
 
-I went over the 2-3 hour estimate. I had not used pytest or tested a GraphQL API before, so part of the time went into learning, and I chose to understand each piece rather than paste it in.
+I went over the 2-3 hour estimate (4 h 23 min). This was my first time testing a GraphQL API, and I don't use pytest day to day, so I spent part of the time learning, mainly how GraphQL reports errors and how pytest fixtures and parametrize fit a suite like this. I chose to write the foundation and the first test files myself instead of generating them, so that I understand every part. Much of the rest went into checking that the suite is actually right, not just green: breaking the stub on purpose to prove the tests can fail (which exposed one gap I then closed), and running a clean clone from GitHub (which exposed a race in the runner). With AI writing everything, it could have been faster, but I couldn't have explained it, and some of those problems would still be in the repo.
 
 ## Use of AI Tools
 I used **Claude (Claude Code in VS Code)**, mostly as a tutor and reviewer, and later, under time pressure, to write part of the code.
