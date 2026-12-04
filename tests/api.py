@@ -30,6 +30,12 @@ def assert_error(response, expected_code):
     """Assert the contract's failure shape: HTTP 200, data null, and exactly this code."""
     assert response.status_code == 200, f"HTTP {response.status_code}: {response.text}"
     body = response.json()
-    assert body.get("data") is None, f"data should be null on failure, got {body.get('data')}"
-    codes = [error.get("extensions", {}).get("code") for error in body.get("errors", [])]
+    # Contract: { "data": null, "errors": [...] }. The key must be there and null, not missing
+    # and not { "task": null } (see FINDINGS.md, questions 1 and 2).
+    assert "data" in body and body["data"] is None, f"data should be null on failure, got {body}"
+    errors = body.get("errors", [])
+    for error in errors:
+        # The message must exist (contract shape), but its TEXT is never asserted
+        assert isinstance(error.get("message"), str), f"error without a message: {error}"
+    codes = [error.get("extensions", {}).get("code") for error in errors]
     assert codes == [expected_code], f"expected [{expected_code}], got {codes}"

@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from api import ADMIN_A, BASE_URL, assert_ok, graphql
-from queries import CREATE_TASK
+from queries import CREATE_TASK, TRANSITION_TASK
 
 
 @pytest.fixture(scope="session")
@@ -35,3 +35,10 @@ def make_task(api):
         fields.setdefault("category", "BUG")
         return assert_ok(api(token, CREATE_TASK, {"input": fields}), "createTask")
     return create
+
+@pytest.fixture
+def transition(api):
+    """transition(token, task_id, event) -> raw httpx.Response of transitionTask."""
+    def call(token, task_id, event):
+        return api(token, TRANSITION_TASK, {"input": {"taskId": task_id, "event": event}})
+    return call
