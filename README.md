@@ -33,12 +33,12 @@ It serves `http://localhost:8000/graphql`, which is the suite's default `BASE_UR
 ./run_tests.sh
 ```
 This one command:
-- starts a fresh stub on port 8001
+- starts a fresh stub on a random free port, so two runs on one machine never share a stub (set `STUB_PORT` to choose the port)
 - waits until it answers (it polls, there is no fixed sleep)
 - runs the whole suite in random order
 - writes `reports/junit.xml` and `reports/summary.md`
 - stops the stub
-- exits with pytest's exit code: 0 if everything passed, non-zero on any failure (exit 3 if the stub can't start, e.g. port 8001 is busy; set `STUB_PORT` to use another port)
+- exits with pytest's exit code: 0 if everything passed, non-zero on any failure (exit 3 if its own stub can't start, e.g. the chosen `STUB_PORT` is busy)
 
 For the flaky-test check, run it 3 times back to back against the **same** stub, each run in a new random order:
 ```bash
@@ -54,7 +54,7 @@ When `BASE_URL` is set, the runner does not start the stub. `BASE_URL` in [tests
 ## Results
 From the last run (`RUNS=3 ./run_tests.sh`):
 - **Tests:** 129 passed, 0 failed, 0 skipped, in each of 3 runs
-- **Execution time:** 0.83 s, 1.37 s and 1.53 s for runs 1-3 (pytest wall time; the whole script, including stub start-up, takes about 4 s)
+- **Execution time:** 0.99 s, 1.08 s and 1.29 s for runs 1-3 (pytest wall time; the whole script, including stub start-up, takes about 4 s)
 - **Report:** [reports/junit.xml](reports/junit.xml) (JUnit XML of the last run), plus `reports/junit-run1..3.xml` and [reports/summary.md](reports/summary.md)
 - **Repeat runs:** 3 back to back, each in a different random order (pytest-randomly prints the seed), against a stub that was **not** restarted between runs. Runs 2 and 3 therefore start with about 80 extra tasks left by each earlier run (79 per run, measured), which proves the tests don't depend on a clean database.
 - **Flaky tests:** none. `tools/summarize.py` compares each test's result across the runs and lists any test whose result changed. The list was empty. I also removed the usual causes of flakiness on purpose:
@@ -162,7 +162,7 @@ I used **Claude (Claude Code in VS Code)**, mostly as a tutor and reviewer, and 
   - `hasNextPage` on a page that ends **exactly** on the last task
 - **Something the AI got wrong that was caught:**
   - The first AI-written helpers used compact one-line list comprehensions. I asked for them to be rewritten as plain loops, so I could read and explain every line.
-  - In my final review, I found that the AI-written `run_tests.sh` would quietly test an old server if port 8001 was already in use, instead of starting a fresh stub. It now refuses to run and exits with code 3.
+  - In my final review, I found that the AI-written `run_tests.sh` would quietly test an old server if port 8001 was already in use, instead of starting a fresh stub. The first fix (refuse a busy port) still had a race: my clean-clone check from GitHub ran at the same moment as a second run, both saw the port free, and both test runs ended up on one stub. Each run saw the other's tasks, so 2 pagination tests failed (e.g. 143 tasks walked against a `totalCount` of 134). The tests were right, and the runner was wrong. Now each run picks a random free port and checks (with `lsof`) that the server answering is its own stub. Two simultaneous runs now both pass 129/129.
   - The first AI-written suite missed a pagination bug (`hasNextPage` true on the exact last page). It only showed up when I broke the stub on purpose to check the tests, and I added a test for it.
   - The first mutation script reported "18 failed" for every bug, because the first broken stub never shut down and every run hit it. The identical numbers looked wrong, so the harness was fixed and every mutation was rerun.
 

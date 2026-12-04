@@ -71,6 +71,13 @@ Each was caught by a test or by review, then fixed. They show what the suite is 
 - **Result:** all 128 tests still passed. The page walk fetched one empty extra page and stopped, so nothing failed.
 - **Fix:** I added `test_has_next_page_is_false_exactly_at_the_end`, which now fails on that bug.
 
+### D5. Two runs on one machine could share a stub (found by the clean-clone check)
+- **Steps:** start `./run_tests.sh` twice at the same moment on one machine (here: my clean-clone check from GitHub, plus a second run).
+- **Expected:** each run tests its own fresh stub (task 3: "tests must be independent").
+- **Actual (before the fix):** both runs used port 8001. Both busy-port checks passed at the same instant, one stub failed to bind, and that run's readiness poll was answered by the *other* run's stub. Each run then saw the other's tasks, and 2 pagination tests failed (`assert 143 == 134`: tasks walked against `totalCount`).
+- **Severity: Medium** for CI. Two pipelines on a shared runner would get random failures that look like flaky tests, but the cause is the harness.
+- **Fix:** each run picks a random free port, and after start-up the runner checks with `lsof` that the listening process is its own stub. Two simultaneous runs now both pass 129/129. The failing assertions themselves were correct, and they are what exposed the problem.
+
 ---
 
 ## 3. Questions for the product owner

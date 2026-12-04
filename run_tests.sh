@@ -15,9 +15,10 @@ set -u
 cd "$(dirname "$0")"
 
 RUNS="${RUNS:-1}"
-PORT="${STUB_PORT:-8001}"
 PYTHON="${PYTHON:-python3}"
 [ -x .venv/bin/python ] && PYTHON=.venv/bin/python
+# A random free port per run (or STUB_PORT), so two runs on one machine never share a stub
+PORT="${STUB_PORT:-$("$PYTHON" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')}"
 
 STUB_PID=""
 stop_stub() { [ -n "$STUB_PID" ] && kill "$STUB_PID" 2>/dev/null && wait "$STUB_PID" 2>/dev/null; }
@@ -44,7 +45,13 @@ while time.monotonic() < deadline:
         time.sleep(0.1)   # polling interval while waiting for startup, not a wait inside a test
 sys.exit(1)
 PY
-    kill -0 "$STUB_PID" 2>/dev/null || { echo "Stub exited during start-up"; exit 3; }
+    # The server that answered must be OUR stub, not another run's server on the same port
+    if command -v lsof >/dev/null; then
+        lsof -a -p "$STUB_PID" -iTCP:"$PORT" -sTCP:LISTEN -t >/dev/null \
+            || { echo "Port $PORT answered, but not from this run's stub"; exit 3; }
+    else
+        kill -0 "$STUB_PID" 2>/dev/null || { echo "Stub exited during start-up"; exit 3; }
+    fi
 fi
 echo "Testing $BASE_URL ($RUNS run(s))"
 
